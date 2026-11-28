@@ -110,7 +110,7 @@
     /* Mobile doughnut charts: compact inline legend, no table-like boxes */
     .mobile-chart-legend{display:none}
     @media(max-width:560px){
-      .attacked-card .chart-wrap,.action-card .chart-wrap{height:235px}
+      .attacked-card .chart-wrap{height:340px}.action-card .chart-wrap{height:235px}
       .attacked-card,.action-card{min-height:0}
       .mobile-chart-legend{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px 14px;margin:4px auto 2px;max-width:100%;padding:0 2px}
       .mobile-legend-item{display:inline-flex;align-items:center;gap:5px;width:auto;max-width:100%;padding:2px 0;border:0;background:transparent;color:var(--ink);font:inherit;text-align:right;cursor:pointer}
@@ -200,7 +200,7 @@
       <article class="card chart-card mobile-table"><div class="chart-head"><h2>כלי תקשורת ופלטפורמות</h2><span>לחצו על העמודה לסינון</span><div class="chart-tools"><button type="button" class="chart-tool-btn table-toggle-btn" onclick="toggleChartView(this)" title="הצגה כטבלה">📋</button><button type="button" class="chart-tool-btn fullscreen-btn" onclick="toggleChartFullscreen(this)" title="הצגה במסך מלא">⛶</button></div></div><div class="chart-wrap"><canvas id="publishedChart"></canvas></div><div class="mobile-data-table" id="publishedMobileTable"></div></article>
       <article class="card chart-card timeline mobile-table"><div class="chart-head"><h2>שיוך מפלגתי</h2><span>לחצו על העמודה לסינון</span><div class="chart-tools"><button type="button" class="chart-tool-btn table-toggle-btn" onclick="toggleChartView(this)" title="הצגה כטבלה">📋</button><button type="button" class="chart-tool-btn fullscreen-btn" onclick="toggleChartFullscreen(this)" title="הצגה במסך מלא">⛶</button></div></div><div class="chart-wrap"><canvas id="partyChart"></canvas></div><div class="mobile-data-table" id="partyMobileTable"></div><p id="partyChartNote" class="chart-note right"><strong>הערה:</strong> נטען...</p></article>
       <article class="card chart-card mobile-table"><div class="chart-head"><h2>נושא הפרסום או ההתייחסות</h2><span>לחצו על העמודה לסינון</span><div class="chart-tools"><button type="button" class="chart-tool-btn table-toggle-btn" onclick="toggleChartView(this)" title="הצגה כטבלה">📋</button><button type="button" class="chart-tool-btn fullscreen-btn" onclick="toggleChartFullscreen(this)" title="הצגה במסך מלא">⛶</button></div></div><div class="chart-wrap"><canvas id="targetChart"></canvas></div><div class="mobile-data-table" id="targetMobileTable"></div></article>
-      <article class="card chart-card attacked-card mobile-table"><div class="chart-head"><h2>בעלי התפקידים שאליהם מתייחסים הפרסומים</h2><span>לחצו על פלח לסינון</span><div class="chart-tools"><button type="button" class="chart-tool-btn table-toggle-btn" onclick="toggleChartView(this)" title="הצגה כטבלה">📋</button><button type="button" class="chart-tool-btn fullscreen-btn" onclick="toggleChartFullscreen(this)" title="הצגה במסך מלא">⛶</button></div></div><p id="attackedSummary" class="chart-summary">כאשר פרסום מתייחס לכמה בעלי תפקידים, כל אחד מהם נספר בנפרד</p><div class="chart-wrap"><canvas id="attackedChart"></canvas></div><div class="mobile-data-table" id="attackedMobileTable"></div></article>
+      <article class="card chart-card attacked-card mobile-table"><div class="chart-head"><h2>בעלי התפקידים שאליהם מתייחסים הפרסומים</h2><span>לחצו על העמודה לסינון</span><div class="chart-tools"><button type="button" class="chart-tool-btn table-toggle-btn" onclick="toggleChartView(this)" title="הצגה כטבלה">📋</button><button type="button" class="chart-tool-btn fullscreen-btn" onclick="toggleChartFullscreen(this)" title="הצגה במסך מלא">⛶</button></div></div><p id="attackedSummary" class="chart-summary">כאשר פרסום מתייחס לכמה בעלי תפקידים, כל אחד מהם נספר בנפרד</p><div class="chart-wrap"><canvas id="attackedChart"></canvas></div><div class="mobile-data-table" id="attackedMobileTable"></div><p id="attackedOtherNote" class="chart-summary" style="margin-top:6px"></p></article>
     </section>
     <section id="tableCard" class="card table-card"><div class="section-head"><div><h2>רשומות</h2><p id="tableSummary"></p></div><button id="downloadCsv" class="ghost">הורדת CSV</button></div><div class="table-scroll"><table><thead><tr><th>תאריך</th><th>תיאור הפרסום</th><th>דובר/ת או מפרסם/ת</th><th>מהות הפעולה</th><th>כלי תקשורת או פלטפורמה</th><th>נושא הפרסום או ההתייחסות</th><th>שיוך מפלגתי</th><th>בעלי התפקידים שאליהם מתייחס הפרסום</th><th>שיתוף</th></tr></thead><tbody id="tableBody"></tbody></table></div><div class="pager"><button id="prev">הקודם</button><span id="pageInfo"></span><button id="next">הבא</button></div></section>
     <footer><a href="#" onclick="openDisclaimer(event)">הבהרה</a><span class="footer-sep">|</span><span>© ענבר טויבר יסעור וגיל פלדמן, 2026</span></footer>
@@ -316,72 +316,6 @@
         },plugins:[ChartDataLabels]
       })
     }
-    const attackedLabelsPlugin={id:'attackedLabels',afterDatasetsDraw(chart,args,options){
-      if(options&&options.display===false)return;
-      const meta=chart.getDatasetMeta(0),labels=chart.data.labels||[],roles=options.roles||{},colors=chart.data.datasets[0].backgroundColor||[];
-      if(!meta.data.length)return;
-      const ctx=chart.ctx;
-      const top=24,bottom=chart.height-28,gap=42;
-      const sidePadding=Math.min(160,Math.max(100,chart.width*.2));
-      const points=meta.data.map((arc,i)=>{
-        const angle=(arc.startAngle+arc.endAngle)/2,cos=Math.cos(angle),sin=Math.sin(angle);
-        return {i,arc,angle,side:cos>=0?'right':'left',desired:arc.y+sin*(arc.outerRadius+18)};
-      });
-
-      ['left','right'].forEach(side=>{
-        const group=points.filter(p=>p.side===side).sort((a,b)=>a.desired-b.desired);
-        if(!group.length)return;
-        group[0].y=Math.max(top,group[0].desired);
-        for(let i=1;i<group.length;i++) group[i].y=Math.max(group[i].desired,group[i-1].y+gap);
-        const overflow=group[group.length-1].y-bottom;
-        if(overflow>0) group.forEach(p=>p.y-=overflow);
-        if(group[0].y<top){
-          const shift=top-group[0].y;
-          group.forEach(p=>p.y+=shift);
-        }
-      });
-
-      ctx.save();
-      ctx.direction='rtl';
-      ctx.lineCap='round';
-      ctx.lineJoin='round';
-      ctx.textBaseline='middle';
-
-      points.forEach(p=>{
-        const {arc,angle,i,side,y}=p;
-        const color=Array.isArray(colors)?colors[i%colors.length]:colors;
-        const x0=arc.x+Math.cos(angle)*(arc.outerRadius+2);
-        const y0=arc.y+Math.sin(angle)*(arc.outerRadius+2);
-        const x1=arc.x+Math.cos(angle)*(arc.outerRadius+18);
-        const lineEnd=side==='right'?chart.width-sidePadding:sidePadding;
-        const textX=side==='right'?chart.width-10:10;
-        const maxWidth=Math.max(82,sidePadding-16);
-
-        ctx.strokeStyle=color;
-        ctx.lineWidth=1.8;
-        ctx.beginPath();
-        ctx.moveTo(x0,y0);
-        ctx.lineTo(x1,y);
-        ctx.lineTo(lineEnd,y);
-        ctx.stroke();
-
-        ctx.textAlign=side==='right'?'right':'left';
-        ctx.fillStyle='#172033';
-        ctx.font='700 12px Arial';
-        ctx.fillText(shortCanvasText(ctx,labels[i],maxWidth),textX,y-3);
-
-        const role=roles[labels[i]]||'';
-        if(role){
-          ctx.fillStyle='#667085';
-          ctx.font='10px Arial';
-          ctx.fillText(shortCanvasText(ctx,role,maxWidth),textX,y+13);
-        }
-      });
-
-      ctx.restore();
-    }};
-    
-    const attackedPercentagesPlugin={id:'attackedPercentages',afterDatasetsDraw(chart){const meta=chart.getDatasetMeta(0),data=chart.data.datasets[0].data||[],total=data.reduce((sum,n)=>sum+n,0);if(!meta.data.length||!total)return;const ctx=chart.ctx;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 11px Arial';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=2;meta.data.forEach((arc,i)=>{const pct=Math.round(data[i]/total*100);if(pct<3)return;const angle=(arc.startAngle+arc.endAngle)/2,radius=arc.innerRadius+(arc.outerRadius-arc.innerRadius)*.58,x=arc.x+Math.cos(angle)*radius,y=arc.y+Math.sin(angle)*radius,label=`${pct}%`;ctx.strokeText(label,x,y);ctx.fillText(label,x,y)});ctx.restore()}};
     function shortCanvasText(ctx,text,maxWidth){text=String(text||'');if(ctx.measureText(text).width<=maxWidth)return text;while(text.length>3&&ctx.measureText(text+'...').width>maxWidth)text=text.slice(0,-1);return text+'...'}
     function isNarrowMobile(){return window.matchMedia('(max-width:560px)').matches}
     function renderMobileDataTable(containerId,entries,opts,preserveExpanded){
@@ -423,35 +357,51 @@
       }).join('');
       box.querySelectorAll('.mobile-legend-item').forEach((btn,i)=>btn.addEventListener('click',()=>onClick&&onClick(entries[i][0])));
     }
+    // Group small values into "אחר": keep up to maxBars bars, each at least minShare of the total.
+    // If only a single item would be grouped, show it as is (an "אחר" bar of one item adds nothing).
+    const OTHER_LABEL='אחר';
+    function groupSmallEntries(entries,maxBars=8,minShare=.03){
+      const total=entries.reduce((sum,x)=>sum+x[1],0);
+      let k=0;
+      while(k<entries.length&&k<maxBars&&(k===0||!total||entries[k][1]/total>=minShare))k++;
+      if(entries.length-k<=1)return {shown:entries.slice(),rest:[]};
+      const rest=entries.slice(k);
+      return {shown:[...entries.slice(0,k),[OTHER_LABEL,rest.reduce((sum,x)=>sum+x[1],0)]],rest};
+    }
     function makeAttackedChart(entries,roles,onClick){
       const id='attackedChart';
       if(charts[id])charts[id].destroy();
-      const labels=entries.map(x=>x[0]),data=entries.map(x=>x[1]);
-      const colors=['#0b3a6f','#12a9b8','#4b6f8f','#2f8796','#2d6f9f','#55c8d1','#3b8ea0','#4f667c','#4a8a88','#3a718d','#4f7898','#5a7f95'];
-
-      // Keep Orly Ades on the right side of the doughnut when she appears.
-      // Rotating the doughnut itself keeps her connector short and prevents a line
-      // from being dragged across the chart just to move the text to the right.
-      let rotation=-90;
-      const orlyIndex=labels.findIndex(label=>String(label).trim()==='אורלי עדס');
-      const total=data.reduce((sum,n)=>sum+n,0);
-      if(orlyIndex>=0&&total>0){
-        const before=data.slice(0,orlyIndex).reduce((sum,n)=>sum+n,0);
-        const relativeCenter=((before+data[orlyIndex]/2)/total)*360;
-        rotation=-relativeCenter; // center Orly's slice at 0 degrees, i.e. the right side
-      }
-
-      const mobile=isNarrowMobile();
+      const {shown,rest}=groupSmallEntries(entries);
+      const names=shown.map(x=>x[0]),data=shown.map(x=>x[1]);
+      const isOther=i=>rest.length&&i===shown.length-1;
+      // Two-line axis labels: name + role (when known)
+      const labels=names.map((n,i)=>isOther(i)?`${OTHER_LABEL} (${rest.length})`:(roles[n]?[n,roles[n]]:n));
+      const colors=names.map((n,i)=>isOther(i)?'#a9b4c2':'#287ca8');
+      const total=entries.reduce((sum,x)=>sum+x[1],0);
+      const chartMax=Math.max(1,...data),mobile=isNarrowMobile();
+      $('attackedOtherNote').textContent=rest.length?`"${OTHER_LABEL}" מאגד ${rest.length} בעלי תפקידים עם מעט אזכורים. לפירוט המלא – תצוגת טבלה 📋`:'';
       charts[id]=new Chart($(id),{
-        type:'doughnut',
-        data:{labels,datasets:[{data,backgroundColor:colors,borderColor:'#fff',borderWidth:2}]},
+        type:'bar',
+        data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0,borderRadius:4,barThickness:mobile?18:24,maxBarThickness:mobile?18:24}]},
         options:{
-          responsive:true,maintainAspectRatio:false,cutout:mobile?'60%':'55%',rotation,
-          layout:{padding:mobile?{left:16,right:16,top:10,bottom:10}:{left:150,right:150,top:18,bottom:18}},
-          onClick:(e,els)=>{if(onClick&&els.length)onClick(labels[els[0].index])},
-          plugins:{legend:{display:false},attackedLabels:{roles,display:!mobile},datalabels:{display:false}}
-        },
-        plugins:[attackedPercentagesPlugin,attackedLabelsPlugin]
+          responsive:true,maintainAspectRatio:false,indexAxis:'y',
+          layout:{padding:{right:mobile?36:22,left:mobile?4:0,top:4,bottom:4}},
+          onHover:(e,els)=>{e.native.target.style.cursor=els.length&&!isOther(els[0].index)?'pointer':'default'},
+          onClick:(e,els)=>{if(onClick&&els.length&&!isOther(els[0].index))onClick(names[els[0].index])},
+          plugins:{
+            legend:{display:false},
+            tooltip:{rtl:true,callbacks:{
+              title:items=>{const i=items[0].dataIndex;return isOther(i)?OTHER_LABEL:names[i]},
+              label:item=>{const v=item.raw;return `${v.toLocaleString('he-IL')} אזכורים (${total?Math.round(v/total*100):0}%)`},
+              afterBody:items=>{const i=items[0].dataIndex;if(!isOther(i))return [];const list=rest.slice(0,10).map(([n,v])=>`${n}: ${v}`);if(rest.length>10)list.push(`ועוד ${rest.length-10}...`);return list}
+            }},
+            datalabels:{display:true,color:'#172033',anchor:'end',align:'end',offset:mobile?5:8,clip:false,clamp:true,textAlign:'center',font:{weight:'bold',size:mobile?11:12},formatter:v=>v.toLocaleString('he-IL')}
+          },
+          scales:{
+            x:{display:false,beginAtZero:true,suggestedMax:Math.ceil(chartMax*(mobile?1.30:1.18)),grid:{display:false},border:{display:false}},
+            y:{grid:{display:false},border:{display:false},ticks:{font:{size:mobile?11:12},padding:mobile?3:6,color:(c)=>isOther(c.index)?'#667085':'#172033'}}
+          }
+        },plugins:[ChartDataLabels]
       });
     }
     
