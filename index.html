@@ -371,7 +371,7 @@
     function makeAttackedChart(entries,roles,onClick){
       const id='attackedChart';
       if(charts[id])charts[id].destroy();
-      const {shown,rest}=groupSmallEntries(entries);
+      const {shown,rest}=groupSmallEntries(entries,5,0);
       const names=shown.map(x=>x[0]),data=shown.map(x=>x[1]);
       const isOther=i=>rest.length&&i===shown.length-1;
       // Two-line axis labels: name + role (when known)
